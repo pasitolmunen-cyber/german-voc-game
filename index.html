@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortschatz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  html { color-scheme: dark; }
+  [hidden] { display: none !important; }
+  img { max-width: 100%; }
+  :root {
+    --board: #1d2b23;
+    --board-deep: #16211a;
+    --board-edge: #0f1712;
+    --wood: #8a6a45;
+    --wood-dark: #5e4429;
+    --wood-light: #a9885d;
+    --chalk: #f2eee2;
+    --chalk-dim: #aab8ac;
+    --chalk-faint: #718073;
+    --accent: #e8c15c;
+    --accent-dim: #9c822f;
+    --correct: #93d1a2;
+    --correct-dim: #3c5f45;
+    --wrong: #e2916d;
+    --wrong-dim: #6e4735;
+    --rule: rgba(242, 238, 226, 0.14);
+    --shadow: rgba(0, 0, 0, 0.45);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--board-edge);
+    color: var(--chalk);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: clamp(12px, 4vw, 32px);
+  }
+
+  .frame {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(180deg, var(--wood-light), var(--wood) 12%, var(--wood-dark) 100%);
+    border-radius: 22px;
+    padding: 10px;
+    box-shadow: 0 20px 50px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  .board {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.05), transparent 45%),
+      radial-gradient(ellipse at 80% 90%, rgba(255,255,255,0.04), transparent 40%),
+      var(--board);
+    border-radius: 14px;
+    padding: clamp(18px, 4vw, 30px);
+    box-shadow: inset 0 2px 18px var(--board-edge), inset 0 0 0 1px rgba(0,0,0,0.35);
+    overflow: hidden;
+  }
+
+  .board-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: clamp(16px, 4vw, 28px);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    color: var(--accent);
+    letter-spacing: 0.01em;
+  }
+
+  .profile-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    color: var(--chalk-dim);
+  }
+
+  .profile-bar .dot { color: var(--chalk-faint); }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .link-btn:hover { color: var(--chalk); }
+  .link-btn:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.7rem;
+    color: var(--chalk-faint);
+    margin: 0 0 10px;
+  }
+
+  .card {
+    background: rgba(0,0,0,0.16);
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius);
+    padding: clamp(20px, 6vw, 36px) clamp(16px, 5vw, 28px);
+    text-align: center;
+  }
+
+  .pos-tag {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--board);
+    background: var(--accent);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .headword {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: clamp(2.6rem, 13vw, 4.2rem);
+    line-height: 1;
+    margin: 0 0 22px;
+    text-wrap: balance;
+    color: var(--chalk);
+    text-shadow: 0 0 18px rgba(242,238,226,0.12);
+  }
+
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .answer-input {
+    flex: 1 1 220px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--rule);
+    color: var(--chalk);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 1.05rem;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .answer-input::placeholder { color: var(--chalk-faint); }
+  .answer-input:focus { border-bottom-color: var(--accent); outline: none; }
+  .answer-input:disabled { color: var(--chalk-faint); }
+
+  button {
+    font-family: "IBM Plex Sans", sans-serif;
+    cursor: pointer;
+  }
+
+  #checkBtn {
+    background: var(--accent);
+    color: var(--board-edge);
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  #checkBtn:hover { background: #f0cd76; }
+
+  .primary-btn {
+    background: var(--accent);
+    color: var(--board-edge);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 26px;
+    font-weight: 600;
+    font-size: 1rem;
+    width: 100%;
+    margin-top: 20px;
+  }
+  .primary-btn:hover { background: #f0cd76; }
+
+  .gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .gate-form label {
+    font-size: 0.9rem;
+    color: var(--chalk-dim);
+  }
+  .gate-form input {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    color: var(--chalk);
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 1rem;
+    padding: 12px 14px;
+  }
+  .gate-form input::placeholder { color: var(--chalk-faint); }
+  .gate-form button {
+    background: var(--accent);
+    color: var(--board-edge);
+    border: none;
+    border-radius: 999px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .gate-form button:hover { background: #f0cd76; }
+
+  .profile-list { margin-top: 22px; }
+  .profile-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .profile-chip {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--rule);
+    color: var(--chalk);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+  }
+  .profile-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .progress-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .tally {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--rule);
+  }
+  .tally[data-state="correct"] { background: var(--correct-dim); border-color: var(--correct); }
+  .tally[data-state="wrong"] { background: var(--wrong-dim); border-color: var(--wrong); }
+  .tally[data-state="current"] { border-color: var(--accent); }
+
+  .feedback { margin-top: 20px; }
+  .feedback-text {
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+  .feedback-text.is-correct { color: var(--correct); }
+  .feedback-text.is-wrong { color: var(--wrong); }
+  .feedback-text .answer-reveal {
+    display: block;
+    color: var(--chalk-dim);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  #nextBtn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 600;
+  }
+  #nextBtn:hover { background: rgba(232,193,92,0.12); }
+
+  .summary-title {
+    font-family: "Caveat", cursive;
+    font-size: clamp(2rem, 8vw, 2.6rem);
+    color: var(--accent);
+    text-align: center;
+    margin: 0 0 20px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat-tile {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--chalk);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--chalk-faint);
+  }
+
+  .chart-wrap { margin-bottom: 20px; }
+  #chartHost svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-empty {
+    font-size: 0.9rem;
+    color: var(--chalk-faint);
+    text-align: center;
+    padding: 20px 0;
+    margin: 0;
+  }
+
+  .leaderboard-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .leaderboard-row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.16);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .leaderboard-row.is-you {
+    border-color: var(--accent);
+    background: rgba(232,193,92,0.1);
+  }
+  .lb-rank {
+    font-family: "IBM Plex Mono", monospace;
+    color: var(--chalk-faint);
+    font-size: 0.85rem;
+  }
+  .leaderboard-row:first-child .lb-rank { color: var(--accent); }
+  .lb-name {
+    font-size: 0.95rem;
+    color: var(--chalk);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-count {
+    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    color: var(--chalk-dim);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 16, 12, 0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  #confettiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .overlay-content {
+    position: relative;
+    text-align: center;
+    max-width: 320px;
+    padding: 20px;
+  }
+  .overlay-content h1 {
+    font-family: "Caveat", cursive;
+    font-size: clamp(2.4rem, 10vw, 3.2rem);
+    color: var(--accent);
+    margin: 0 0 12px;
+  }
+  .overlay-content p {
+    color: var(--chalk-dim);
+    font-size: 0.95rem;
+    margin: 0 0 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="board">
+    <div class="board-header">
+      <span class="brand">Wortschatz</span>
+      <div class="profile-bar" id="profileBar" hidden>
+        <span id="profileName"></span>
+        <span class="dot">&middot;</span>
+        <span id="profileTotal"></span>
+        <button class="link-btn" id="switchProfileBtn" type="button">switch</button>
+      </div>
+    </div>
+
+    <section id="gateScreen" class="screen">
+      <p class="eyebrow">Example card</p>
+      <div class="card" aria-hidden="true">
+        <span class="pos-tag">noun</span>
+        <h1 class="headword">Wortschatz</h1>
+        <div class="answer-row">
+          <input class="answer-input" type="text" placeholder="type the English translation&hellip;" disabled>
+        </div>
+      </div>
+      <form id="nameForm" class="gate-form">
+        <label for="nameInput">What's your name?</label>
+        <input id="nameInput" type="text" autocomplete="name" placeholder="e.g. Pasi" required maxlength="30">
+        <button type="submit">Start drilling</button>
+      </form>
+      <div id="profileList" class="profile-list" hidden>
+        <p class="eyebrow">Continue as</p>
+        <div id="profileChips" class="profile-chips"></div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="screen" hidden>
+      <div class="progress-row" id="progressRow"></div>
+      <div class="card" id="quizCard">
+        <span class="pos-tag" id="posTag"></span>
+        <h1 class="headword" id="headword"></h1>
+        <form id="answerForm" class="answer-row">
+          <input id="answerInput" class="answer-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type the English translation&hellip;">
+          <button type="submit" id="checkBtn">Check</button>
+        </form>
+        <div class="feedback" id="feedback" hidden>
+          <p class="feedback-text" id="feedbackText"></p>
+          <button type="button" id="nextBtn">Next word &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="summaryScreen" class="screen" hidden>
+      <h1 class="summary-title">Session done</h1>
+      <div class="stat-row">
+        <div class="stat-tile">
+          <span class="stat-value" id="sessionScore">0/0</span>
+          <span class="stat-label">this round</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-value" id="totalLearned">0/654</span>
+          <span class="stat-label">total learned</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <p class="eyebrow">Accuracy by session</p>
+        <div id="chartHost"></div>
+      </div>
+      <div class="chart-wrap" id="leaderboardWrap" hidden>
+        <p class="eyebrow">Leaderboard &middot; words learned</p>
+        <ul class="leaderboard-list" id="leaderboardList"></ul>
+      </div>
+      <button type="button" id="playAgainBtn" class="primary-btn">Play another round</button>
+    </section>
+
+    <div id="wellDoneOverlay" class="overlay" hidden>
+      <canvas id="confettiCanvas"></canvas>
+      <div class="overlay-content">
+        <h1>Well done!</h1>
+        <p>You've learned every word in the deck. Your pool has been reset so you can keep sharpening it.</p>
+        <button type="button" id="closeWellDoneBtn" class="primary-btn">Keep going</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="word-data" type="application/json">[{"de":"ich","en":["i"],"pos":"pronoun"},{"de":"du","en":["you"],"pos":"pronoun"},{"de":"er","en":["he"],"pos":"pronoun"},{"de":"sie","en":["she","they"],"pos":"pronoun"},{"de":"es","en":["it"],"pos":"pronoun"},{"de":"wir","en":["we"],"pos":"pronoun"},{"de":"ihr","en":["you all","you (plural)"],"pos":"pronoun"},{"de":"Sie","en":["you (formal)"],"pos":"pronoun"},{"de":"mich","en":["me"],"pos":"pronoun"},{"de":"dich","en":["you"],"pos":"pronoun"},{"de":"ihn","en":["him"],"pos":"pronoun"},{"de":"uns","en":["us"],"pos":"pronoun"},{"de":"euch","en":["you (plural, object)"],"pos":"pronoun"},{"de":"mir","en":["to me","me"],"pos":"pronoun"},{"de":"dir","en":["to you","you"],"pos":"pronoun"},{"de":"ihm","en":["to him","him"],"pos":"pronoun"},{"de":"ihnen","en":["to them","them"],"pos":"pronoun"},{"de":"mein","en":["my"],"pos":"pronoun"},{"de":"dein","en":["your"],"pos":"pronoun"},{"de":"sein","en":["his","its"],"pos":"pronoun"},{"de":"unser","en":["our"],"pos":"pronoun"},{"de":"euer","en":["your (plural)"],"pos":"pronoun"},{"de":"wer","en":["who"],"pos":"pronoun"},{"de":"was","en":["what"],"pos":"pronoun"},{"de":"wo","en":["where"],"pos":"pronoun"},{"de":"wann","en":["when"],"pos":"pronoun"},{"de":"warum","en":["why"],"pos":"pronoun"},{"de":"wie","en":["how"],"pos":"pronoun"},{"de":"welche","en":["which"],"pos":"pronoun"},{"de":"man","en":["one","you (general)","people"],"pos":"pronoun"},{"de":"jemand","en":["someone"],"pos":"pronoun"},{"de":"niemand","en":["nobody","no one"],"pos":"pronoun"},{"de":"etwas","en":["something"],"pos":"pronoun"},{"de":"nichts","en":["nothing"],"pos":"pronoun"},{"de":"alles","en":["everything"],"pos":"pronoun"},{"de":"jeder","en":["everyone","each"],"pos":"pronoun"},{"de":"dieser","en":["this"],"pos":"pronoun"},{"de":"jener","en":["that"],"pos":"pronoun"},{"de":"der","en":["the"],"pos":"article"},{"de":"die","en":["the"],"pos":"article"},{"de":"das","en":["the","that"],"pos":"article"},{"de":"ein","en":["a","an","one"],"pos":"article"},{"de":"eine","en":["a","an"],"pos":"article"},{"de":"kein","en":["no","not a"],"pos":"article"},{"de":"alle","en":["all"],"pos":"article"},{"de":"manche","en":["some"],"pos":"article"},{"de":"einige","en":["some","a few"],"pos":"article"},{"de":"viele","en":["many"],"pos":"article"},{"de":"wenige","en":["few"],"pos":"article"},{"de":"beide","en":["both"],"pos":"article"},{"de":"und","en":["and"],"pos":"conjunction"},{"de":"oder","en":["or"],"pos":"conjunction"},{"de":"aber","en":["but"],"pos":"conjunction"},{"de":"sondern","en":["but rather"],"pos":"conjunction"},{"de":"denn","en":["because","for"],"pos":"conjunction"},{"de":"weil","en":["because"],"pos":"conjunction"},{"de":"dass","en":["that"],"pos":"conjunction"},{"de":"wenn","en":["if","when"],"pos":"conjunction"},{"de":"obwohl","en":["although"],"pos":"conjunction"},{"de":"während","en":["while","during"],"pos":"conjunction"},{"de":"bevor","en":["before"],"pos":"conjunction"},{"de":"nachdem","en":["after"],"pos":"conjunction"},{"de":"damit","en":["so that"],"pos":"conjunction"},{"de":"also","en":["so","therefore"],"pos":"conjunction"},{"de":"sowohl","en":["as well as"],"pos":"conjunction"},{"de":"in","en":["in"],"pos":"preposition"},{"de":"an","en":["at","on"],"pos":"preposition"},{"de":"auf","en":["on","onto"],"pos":"preposition"},{"de":"für","en":["for"],"pos":"preposition"},{"de":"von","en":["from","of"],"pos":"preposition"},{"de":"zu","en":["to"],"pos":"preposition"},{"de":"mit","en":["with"],"pos":"preposition"},{"de":"bei","en":["at","with","near"],"pos":"preposition"},{"de":"nach","en":["after","to"],"pos":"preposition"},{"de":"aus","en":["out of","from"],"pos":"preposition"},{"de":"über","en":["over","about"],"pos":"preposition"},{"de":"unter","en":["under"],"pos":"preposition"},{"de":"vor","en":["before","in front of"],"pos":"preposition"},{"de":"hinter","en":["behind"],"pos":"preposition"},{"de":"neben","en":["next to","beside"],"pos":"preposition"},{"de":"zwischen","en":["between"],"pos":"preposition"},{"de":"durch","en":["through"],"pos":"preposition"},{"de":"gegen","en":["against"],"pos":"preposition"},{"de":"ohne","en":["without"],"pos":"preposition"},{"de":"um","en":["around","at"],"pos":"preposition"},{"de":"seit","en":["since"],"pos":"preposition"},{"de":"trotz","en":["despite"],"pos":"preposition"},{"de":"außer","en":["except"],"pos":"preposition"},{"de":"innerhalb","en":["inside","within"],"pos":"preposition"},{"de":"außerhalb","en":["outside"],"pos":"preposition"},{"de":"nicht","en":["not"],"pos":"adverb"},{"de":"auch","en":["also","too"],"pos":"adverb"},{"de":"nur","en":["only","just"],"pos":"adverb"},{"de":"noch","en":["still","yet"],"pos":"adverb"},{"de":"schon","en":["already"],"pos":"adverb"},{"de":"sehr","en":["very"],"pos":"adverb"},{"de":"immer","en":["always"],"pos":"adverb"},{"de":"nie","en":["never"],"pos":"adverb"},{"de":"oft","en":["often"],"pos":"adverb"},{"de":"manchmal","en":["sometimes"],"pos":"adverb"},{"de":"selten","en":["rarely"],"pos":"adverb"},{"de":"hier","en":["here"],"pos":"adverb"},{"de":"dort","en":["there"],"pos":"adverb"},{"de":"da","en":["there","since"],"pos":"adverb"},{"de":"jetzt","en":["now"],"pos":"adverb"},{"de":"bald","en":["soon"],"pos":"adverb"},{"de":"gleich","en":["right away","equal"],"pos":"adverb"},{"de":"wieder","en":["again"],"pos":"adverb"},{"de":"vielleicht","en":["maybe","perhaps"],"pos":"adverb"},{"de":"wirklich","en":["really"],"pos":"adverb"},{"de":"natürlich","en":["of course","naturally"],"pos":"adverb"},{"de":"besonders","en":["especially"],"pos":"adverb"},{"de":"ziemlich","en":["quite","rather"],"pos":"adverb"},{"de":"genug","en":["enough"],"pos":"adverb"},{"de":"fast","en":["almost"],"pos":"adverb"},{"de":"zusammen","en":["together"],"pos":"adverb"},{"de":"überall","en":["everywhere"],"pos":"adverb"},{"de":"irgendwo","en":["somewhere"],"pos":"adverb"},{"de":"nirgendwo","en":["nowhere"],"pos":"adverb"},{"de":"draußen","en":["outside"],"pos":"adverb"},{"de":"drinnen","en":["inside"],"pos":"adverb"},{"de":"oben","en":["above","upstairs"],"pos":"adverb"},{"de":"unten","en":["below","downstairs"],"pos":"adverb"},{"de":"links","en":["left"],"pos":"adverb"},{"de":"rechts","en":["right"],"pos":"adverb"},{"de":"geradeaus","en":["straight ahead"],"pos":"adverb"},{"de":"plötzlich","en":["suddenly"],"pos":"adverb"},{"de":"langsam","en":["slowly"],"pos":"adverb"},{"de":"schnell","en":["fast","quickly"],"pos":"adverb"},{"de":"sein","en":["to be"],"pos":"verb"},{"de":"haben","en":["to have"],"pos":"verb"},{"de":"werden","en":["to become","to get"],"pos":"verb"},{"de":"können","en":["can","to be able to"],"pos":"verb"},{"de":"müssen","en":["must","to have to"],"pos":"verb"},{"de":"wollen","en":["to want"],"pos":"verb"},{"de":"sollen","en":["should","to be supposed to"],"pos":"verb"},{"de":"dürfen","en":["may","to be allowed to"],"pos":"verb"},{"de":"mögen","en":["to like"],"pos":"verb"},{"de":"machen","en":["to make","to do"],"pos":"verb"},{"de":"tun","en":["to do"],"pos":"verb"},{"de":"gehen","en":["to go"],"pos":"verb"},{"de":"kommen","en":["to come"],"pos":"verb"},{"de":"sehen","en":["to see"],"pos":"verb"},{"de":"wissen","en":["to know"],"pos":"verb"},{"de":"kennen","en":["to know","to be acquainted with"],"pos":"verb"},{"de":"sagen","en":["to say","to tell"],"pos":"verb"},{"de":"sprechen","en":["to speak","to talk"],"pos":"verb"},{"de":"reden","en":["to talk","to speak"],"pos":"verb"},{"de":"geben","en":["to give"],"pos":"verb"},{"de":"nehmen","en":["to take"],"pos":"verb"},{"de":"finden","en":["to find"],"pos":"verb"},{"de":"denken","en":["to think"],"pos":"verb"},{"de":"glauben","en":["to believe","to think"],"pos":"verb"},{"de":"bleiben","en":["to stay","to remain"],"pos":"verb"},{"de":"lassen","en":["to let","to leave"],"pos":"verb"},{"de":"stehen","en":["to stand"],"pos":"verb"},{"de":"liegen","en":["to lie","to be located"],"pos":"verb"},{"de":"sitzen","en":["to sit"],"pos":"verb"},{"de":"bringen","en":["to bring"],"pos":"verb"},{"de":"fragen","en":["to ask"],"pos":"verb"},{"de":"antworten","en":["to answer","to reply"],"pos":"verb"},{"de":"brauchen","en":["to need","to require"],"pos":"verb"},{"de":"spielen","en":["to play"],"pos":"verb"},{"de":"arbeiten","en":["to work"],"pos":"verb"},{"de":"leben","en":["to live"],"pos":"verb"},{"de":"wohnen","en":["to live","to reside"],"pos":"verb"},{"de":"lernen","en":["to learn"],"pos":"verb"},{"de":"studieren","en":["to study"],"pos":"verb"},{"de":"verstehen","en":["to understand"],"pos":"verb"},{"de":"hören","en":["to hear","to listen"],"pos":"verb"},{"de":"lesen","en":["to read"],"pos":"verb"},{"de":"schreiben","en":["to write"],"pos":"verb"},{"de":"essen","en":["to eat"],"pos":"verb"},{"de":"trinken","en":["to drink"],"pos":"verb"},{"de":"schlafen","en":["to sleep"],"pos":"verb"},{"de":"aufwachen","en":["to wake up"],"pos":"verb"},{"de":"kaufen","en":["to buy","to purchase"],"pos":"verb"},{"de":"verkaufen","en":["to sell"],"pos":"verb"},{"de":"bezahlen","en":["to pay"],"pos":"verb"},{"de":"kosten","en":["to cost"],"pos":"verb"},{"de":"öffnen","en":["to open"],"pos":"verb"},{"de":"schließen","en":["to close","to shut"],"pos":"verb"},{"de":"beginnen","en":["to begin","to start"],"pos":"verb"},{"de":"anfangen","en":["to start","to begin"],"pos":"verb"},{"de":"enden","en":["to end","to finish"],"pos":"verb"},{"de":"aufhören","en":["to stop"],"pos":"verb"},{"de":"helfen","en":["to help","to assist"],"pos":"verb"},{"de":"lieben","en":["to love"],"pos":"verb"},{"de":"hassen","en":["to hate"],"pos":"verb"},{"de":"zeigen","en":["to show","to display"],"pos":"verb"},{"de":"versuchen","en":["to try","to attempt"],"pos":"verb"},{"de":"warten","en":["to wait"],"pos":"verb"},{"de":"laufen","en":["to run","to walk"],"pos":"verb"},{"de":"fahren","en":["to drive","to go (by vehicle)"],"pos":"verb"},{"de":"fliegen","en":["to fly"],"pos":"verb"},{"de":"reisen","en":["to travel"],"pos":"verb"},{"de":"kochen","en":["to cook"],"pos":"verb"},{"de":"waschen","en":["to wash"],"pos":"verb"},{"de":"putzen","en":["to clean"],"pos":"verb"},{"de":"tragen","en":["to carry","to wear"],"pos":"verb"},{"de":"treffen","en":["to meet"],"pos":"verb"},{"de":"rufen","en":["to call","to shout"],"pos":"verb"},{"de":"anrufen","en":["to call (phone)"],"pos":"verb"},{"de":"erklären","en":["to explain"],"pos":"verb"},{"de":"erzählen","en":["to tell"],"pos":"verb"},{"de":"vergessen","en":["to forget"],"pos":"verb"},{"de":"erinnern","en":["to remember","to recall"],"pos":"verb"},{"de":"entscheiden","en":["to decide"],"pos":"verb"},{"de":"ändern","en":["to change"],"pos":"verb"},{"de":"wechseln","en":["to change","to switch"],"pos":"verb"},{"de":"benutzen","en":["to use"],"pos":"verb"},{"de":"verwenden","en":["to use"],"pos":"verb"},{"de":"erreichen","en":["to reach","to achieve"],"pos":"verb"},{"de":"gewinnen","en":["to win"],"pos":"verb"},{"de":"verlieren","en":["to lose"],"pos":"verb"},{"de":"kämpfen","en":["to fight"],"pos":"verb"},{"de":"schützen","en":["to protect","to defend"],"pos":"verb"},{"de":"retten","en":["to save","to rescue"],"pos":"verb"},{"de":"töten","en":["to kill"],"pos":"verb"},{"de":"sterben","en":["to die"],"pos":"verb"},{"de":"wachsen","en":["to grow"],"pos":"verb"},{"de":"bauen","en":["to build","to construct"],"pos":"verb"},{"de":"zerstören","en":["to destroy"],"pos":"verb"},{"de":"reparieren","en":["to repair","to fix"],"pos":"verb"},{"de":"fallen","en":["to fall"],"pos":"verb"},{"de":"fangen","en":["to catch"],"pos":"verb"},{"de":"werfen","en":["to throw"],"pos":"verb"},{"de":"ziehen","en":["to pull"],"pos":"verb"},{"de":"drücken","en":["to push","to press"],"pos":"verb"},{"de":"halten","en":["to hold","to stop"],"pos":"verb"},{"de":"bewegen","en":["to move"],"pos":"verb"},{"de":"springen","en":["to jump","to leap"],"pos":"verb"},{"de":"tanzen","en":["to dance"],"pos":"verb"},{"de":"singen","en":["to sing"],"pos":"verb"},{"de":"lachen","en":["to laugh"],"pos":"verb"},{"de":"weinen","en":["to cry","to weep"],"pos":"verb"},{"de":"lächeln","en":["to smile"],"pos":"verb"},{"de":"küssen","en":["to kiss"],"pos":"verb"},{"de":"umarmen","en":["to hug","to embrace"],"pos":"verb"},{"de":"existieren","en":["to exist"],"pos":"verb"},{"de":"passieren","en":["to happen","to occur"],"pos":"verb"},{"de":"scheinen","en":["to seem","to shine"],"pos":"verb"},{"de":"fühlen","en":["to feel"],"pos":"verb"},{"de":"riechen","en":["to smell"],"pos":"verb"},{"de":"schmecken","en":["to taste"],"pos":"verb"},{"de":"berühren","en":["to touch"],"pos":"verb"},{"de":"gehören","en":["to belong"],"pos":"verb"},{"de":"existiert","en":["exists"],"pos":"verb"},{"de":"interessieren","en":["to interest"],"pos":"verb"},{"de":"überraschen","en":["to surprise"],"pos":"verb"},{"de":"entspannen","en":["to relax","to unwind"],"pos":"verb"},{"de":"null","en":["zero"],"pos":"number"},{"de":"eins","en":["one"],"pos":"number"},{"de":"zwei","en":["two"],"pos":"number"},{"de":"drei","en":["three"],"pos":"number"},{"de":"vier","en":["four"],"pos":"number"},{"de":"fünf","en":["five"],"pos":"number"},{"de":"sechs","en":["six"],"pos":"number"},{"de":"sieben","en":["seven"],"pos":"number"},{"de":"acht","en":["eight"],"pos":"number"},{"de":"neun","en":["nine"],"pos":"number"},{"de":"zehn","en":["ten"],"pos":"number"},{"de":"elf","en":["eleven"],"pos":"number"},{"de":"zwölf","en":["twelve"],"pos":"number"},{"de":"dreizehn","en":["thirteen"],"pos":"number"},{"de":"vierzehn","en":["fourteen"],"pos":"number"},{"de":"fünfzehn","en":["fifteen"],"pos":"number"},{"de":"zwanzig","en":["twenty"],"pos":"number"},{"de":"dreißig","en":["thirty"],"pos":"number"},{"de":"vierzig","en":["forty"],"pos":"number"},{"de":"fünfzig","en":["fifty"],"pos":"number"},{"de":"sechzig","en":["sixty"],"pos":"number"},{"de":"siebzig","en":["seventy"],"pos":"number"},{"de":"achtzig","en":["eighty"],"pos":"number"},{"de":"neunzig","en":["ninety"],"pos":"number"},{"de":"hundert","en":["hundred"],"pos":"number"},{"de":"tausend","en":["thousand"],"pos":"number"},{"de":"million","en":["million"],"pos":"number"},{"de":"erste","en":["first"],"pos":"number"},{"de":"zweite","en":["second"],"pos":"number"},{"de":"dritte","en":["third"],"pos":"number"},{"de":"letzte","en":["last"],"pos":"number"},{"de":"Zeit","en":["time"],"pos":"time"},{"de":"Tag","en":["day"],"pos":"time"},{"de":"Woche","en":["week"],"pos":"time"},{"de":"Monat","en":["month"],"pos":"time"},{"de":"Jahr","en":["year"],"pos":"time"},{"de":"Stunde","en":["hour"],"pos":"time"},{"de":"Minute","en":["minute"],"pos":"time"},{"de":"Sekunde","en":["second"],"pos":"time"},{"de":"heute","en":["today"],"pos":"time"},{"de":"morgen","en":["tomorrow"],"pos":"time"},{"de":"gestern","en":["yesterday"],"pos":"time"},{"de":"übermorgen","en":["day after tomorrow"],"pos":"time"},{"de":"vorgestern","en":["day before yesterday"],"pos":"time"},{"de":"Morgen","en":["morning"],"pos":"time"},{"de":"Mittag","en":["noon"],"pos":"time"},{"de":"Abend","en":["evening"],"pos":"time"},{"de":"Nacht","en":["night"],"pos":"time"},{"de":"Wochenende","en":["weekend"],"pos":"time"},{"de":"Montag","en":["Monday"],"pos":"time"},{"de":"Dienstag","en":["Tuesday"],"pos":"time"},{"de":"Mittwoch","en":["Wednesday"],"pos":"time"},{"de":"Donnerstag","en":["Thursday"],"pos":"time"},{"de":"Freitag","en":["Friday"],"pos":"time"},{"de":"Samstag","en":["Saturday"],"pos":"time"},{"de":"Sonntag","en":["Sunday"],"pos":"time"},{"de":"Januar","en":["January"],"pos":"time"},{"de":"Februar","en":["February"],"pos":"time"},{"de":"März","en":["March"],"pos":"time"},{"de":"April","en":["April"],"pos":"time"},{"de":"Mai","en":["May"],"pos":"time"},{"de":"Juni","en":["June"],"pos":"time"},{"de":"Juli","en":["July"],"pos":"time"},{"de":"August","en":["August"],"pos":"time"},{"de":"September","en":["September"],"pos":"time"},{"de":"Oktober","en":["October"],"pos":"time"},{"de":"November","en":["November"],"pos":"time"},{"de":"Dezember","en":["December"],"pos":"time"},{"de":"Frühling","en":["spring"],"pos":"time"},{"de":"Sommer","en":["summer"],"pos":"time"},{"de":"Herbst","en":["autumn","fall"],"pos":"time"},{"de":"Winter","en":["winter"],"pos":"time"},{"de":"Familie","en":["family"],"pos":"family"},{"de":"Mutter","en":["mother","mom"],"pos":"family"},{"de":"Vater","en":["father","dad"],"pos":"family"},{"de":"Eltern","en":["parents"],"pos":"family"},{"de":"Bruder","en":["brother"],"pos":"family"},{"de":"Schwester","en":["sister"],"pos":"family"},{"de":"Kind","en":["child","kid"],"pos":"family"},{"de":"Sohn","en":["son"],"pos":"family"},{"de":"Tochter","en":["daughter"],"pos":"family"},{"de":"Großmutter","en":["grandmother"],"pos":"family"},{"de":"Großvater","en":["grandfather"],"pos":"family"},{"de":"Mann","en":["man","husband"],"pos":"family"},{"de":"Frau","en":["woman","wife"],"pos":"family"},{"de":"Freund","en":["friend (male)","boyfriend"],"pos":"family"},{"de":"Freundin","en":["friend (female)","girlfriend"],"pos":"family"},{"de":"Onkel","en":["uncle"],"pos":"family"},{"de":"Tante","en":["aunt"],"pos":"family"},{"de":"Cousin","en":["cousin (male)"],"pos":"family"},{"de":"Baby","en":["baby"],"pos":"family"},{"de":"Ehemann","en":["husband"],"pos":"family"},{"de":"Ehefrau","en":["wife"],"pos":"family"},{"de":"Kopf","en":["head"],"pos":"body"},{"de":"Auge","en":["eye"],"pos":"body"},{"de":"Ohr","en":["ear"],"pos":"body"},{"de":"Nase","en":["nose"],"pos":"body"},{"de":"Mund","en":["mouth"],"pos":"body"},{"de":"Hand","en":["hand"],"pos":"body"},{"de":"Arm","en":["arm"],"pos":"body"},{"de":"Bein","en":["leg"],"pos":"body"},{"de":"Fuß","en":["foot"],"pos":"body"},{"de":"Herz","en":["heart"],"pos":"body"},{"de":"Haar","en":["hair"],"pos":"body"},{"de":"Finger","en":["finger"],"pos":"body"},{"de":"Zahn","en":["tooth"],"pos":"body"},{"de":"Rücken","en":["back"],"pos":"body"},{"de":"Bauch","en":["belly","stomach"],"pos":"body"},{"de":"Hals","en":["neck","throat"],"pos":"body"},{"de":"Gesicht","en":["face"],"pos":"body"},{"de":"Haut","en":["skin"],"pos":"body"},{"de":"Blut","en":["blood"],"pos":"body"},{"de":"Knochen","en":["bone"],"pos":"body"},{"de":"Essen","en":["food","meal"],"pos":"food"},{"de":"Brot","en":["bread"],"pos":"food"},{"de":"Wasser","en":["water"],"pos":"food"},{"de":"Milch","en":["milk"],"pos":"food"},{"de":"Kaffee","en":["coffee"],"pos":"food"},{"de":"Tee","en":["tea"],"pos":"food"},{"de":"Saft","en":["juice"],"pos":"food"},{"de":"Apfel","en":["apple"],"pos":"food"},{"de":"Banane","en":["banana"],"pos":"food"},{"de":"Ei","en":["egg"],"pos":"food"},{"de":"Fleisch","en":["meat"],"pos":"food"},{"de":"Fisch","en":["fish"],"pos":"food"},{"de":"Gemüse","en":["vegetables"],"pos":"food"},{"de":"Obst","en":["fruit"],"pos":"food"},{"de":"Salz","en":["salt"],"pos":"food"},{"de":"Zucker","en":["sugar"],"pos":"food"},{"de":"Butter","en":["butter"],"pos":"food"},{"de":"Käse","en":["cheese"],"pos":"food"},{"de":"Suppe","en":["soup"],"pos":"food"},{"de":"Reis","en":["rice"],"pos":"food"},{"de":"Kartoffel","en":["potato"],"pos":"food"},{"de":"Wein","en":["wine"],"pos":"food"},{"de":"Bier","en":["beer"],"pos":"food"},{"de":"Kuchen","en":["cake"],"pos":"food"},{"de":"Schokolade","en":["chocolate"],"pos":"food"},{"de":"Frühstück","en":["breakfast"],"pos":"food"},{"de":"Mittagessen","en":["lunch"],"pos":"food"},{"de":"Abendessen","en":["dinner"],"pos":"food"},{"de":"rot","en":["red"],"pos":"color"},{"de":"blau","en":["blue"],"pos":"color"},{"de":"grün","en":["green"],"pos":"color"},{"de":"gelb","en":["yellow"],"pos":"color"},{"de":"schwarz","en":["black"],"pos":"color"},{"de":"weiß","en":["white"],"pos":"color"},{"de":"braun","en":["brown"],"pos":"color"},{"de":"grau","en":["gray","grey"],"pos":"color"},{"de":"orange","en":["orange"],"pos":"color"},{"de":"rosa","en":["pink"],"pos":"color"},{"de":"lila","en":["purple","violet"],"pos":"color"},{"de":"Farbe","en":["color","colour"],"pos":"color"},{"de":"gut","en":["good","fine"],"pos":"adjective"},{"de":"schlecht","en":["bad","poor"],"pos":"adjective"},{"de":"groß","en":["big","tall","large"],"pos":"adjective"},{"de":"klein","en":["small","little"],"pos":"adjective"},{"de":"neu","en":["new"],"pos":"adjective"},{"de":"alt","en":["old"],"pos":"adjective"},{"de":"jung","en":["young"],"pos":"adjective"},{"de":"schön","en":["beautiful","nice","pretty"],"pos":"adjective"},{"de":"hässlich","en":["ugly","unattractive"],"pos":"adjective"},{"de":"heiß","en":["hot"],"pos":"adjective"},{"de":"kalt","en":["cold","chilly"],"pos":"adjective"},{"de":"warm","en":["warm"],"pos":"adjective"},{"de":"kühl","en":["cool"],"pos":"adjective"},{"de":"hoch","en":["high","tall"],"pos":"adjective"},{"de":"niedrig","en":["low"],"pos":"adjective"},{"de":"lang","en":["long"],"pos":"adjective"},{"de":"kurz","en":["short"],"pos":"adjective"},{"de":"breit","en":["wide","broad"],"pos":"adjective"},{"de":"schmal","en":["narrow"],"pos":"adjective"},{"de":"schwer","en":["heavy","difficult"],"pos":"adjective"},{"de":"leicht","en":["light","easy"],"pos":"adjective"},{"de":"stark","en":["strong","powerful"],"pos":"adjective"},{"de":"schwach","en":["weak"],"pos":"adjective"},{"de":"reich","en":["rich","wealthy"],"pos":"adjective"},{"de":"arm","en":["poor"],"pos":"adjective"},{"de":"glücklich","en":["happy","glad"],"pos":"adjective"},{"de":"traurig","en":["sad","unhappy"],"pos":"adjective"},{"de":"müde","en":["tired","sleepy"],"pos":"adjective"},{"de":"hungrig","en":["hungry"],"pos":"adjective"},{"de":"durstig","en":["thirsty"],"pos":"adjective"},{"de":"wichtig","en":["important","significant"],"pos":"adjective"},{"de":"einfach","en":["simple","easy"],"pos":"adjective"},{"de":"schwierig","en":["difficult","hard"],"pos":"adjective"},{"de":"richtig","en":["correct","right"],"pos":"adjective"},{"de":"falsch","en":["wrong","false"],"pos":"adjective"},{"de":"sauber","en":["clean"],"pos":"adjective"},{"de":"schmutzig","en":["dirty","filthy"],"pos":"adjective"},{"de":"voll","en":["full"],"pos":"adjective"},{"de":"leer","en":["empty"],"pos":"adjective"},{"de":"offen","en":["open"],"pos":"adjective"},{"de":"geschlossen","en":["closed","shut"],"pos":"adjective"},{"de":"laut","en":["loud"],"pos":"adjective"},{"de":"leise","en":["quiet","silent"],"pos":"adjective"},{"de":"teuer","en":["expensive","pricey"],"pos":"adjective"},{"de":"billig","en":["cheap","inexpensive"],"pos":"adjective"},{"de":"nah","en":["near","close"],"pos":"adjective"},{"de":"weit","en":["far","distant"],"pos":"adjective"},{"de":"hart","en":["hard"],"pos":"adjective"},{"de":"weich","en":["soft"],"pos":"adjective"},{"de":"frei","en":["free"],"pos":"adjective"},{"de":"gefährlich","en":["dangerous","risky"],"pos":"adjective"},{"de":"sicher","en":["safe","sure","certain"],"pos":"adjective"},{"de":"gesund","en":["healthy"],"pos":"adjective"},{"de":"krank","en":["sick","ill"],"pos":"adjective"},{"de":"freundlich","en":["friendly","kind"],"pos":"adjective"},{"de":"nett","en":["nice","kind"],"pos":"adjective"},{"de":"höflich","en":["polite"],"pos":"adjective"},{"de":"interessant","en":["interesting"],"pos":"adjective"},{"de":"langweilig","en":["boring","dull"],"pos":"adjective"},{"de":"lustig","en":["funny","amusing"],"pos":"adjective"},{"de":"ernst","en":["serious"],"pos":"adjective"},{"de":"ruhig","en":["calm","quiet"],"pos":"adjective"},{"de":"nervös","en":["nervous","anxious"],"pos":"adjective"},{"de":"mutig","en":["brave","courageous"],"pos":"adjective"},{"de":"dumm","en":["stupid","dumb"],"pos":"adjective"},{"de":"klug","en":["smart","clever"],"pos":"adjective"},{"de":"bekannt","en":["known","famous"],"pos":"adjective"},{"de":"fremd","en":["foreign","strange"],"pos":"adjective"},{"de":"frisch","en":["fresh"],"pos":"adjective"},{"de":"trocken","en":["dry"],"pos":"adjective"},{"de":"nass","en":["wet"],"pos":"adjective"},{"de":"dunkel","en":["dark"],"pos":"adjective"},{"de":"hell","en":["bright","light"],"pos":"adjective"},{"de":"Haus","en":["house","home"],"pos":"place"},{"de":"Wohnung","en":["apartment","flat"],"pos":"place"},{"de":"Zimmer","en":["room"],"pos":"place"},{"de":"Küche","en":["kitchen"],"pos":"place"},{"de":"Bad","en":["bathroom"],"pos":"place"},{"de":"Schlafzimmer","en":["bedroom"],"pos":"place"},{"de":"Schule","en":["school"],"pos":"place"},{"de":"Universität","en":["university"],"pos":"place"},{"de":"Arbeit","en":["work"],"pos":"place"},{"de":"Stadt","en":["city","town"],"pos":"place"},{"de":"Land","en":["country"],"pos":"place"},{"de":"Dorf","en":["village"],"pos":"place"},{"de":"Straße","en":["street","road"],"pos":"place"},{"de":"Weg","en":["way","path"],"pos":"place"},{"de":"Auto","en":["car"],"pos":"place"},{"de":"Zug","en":["train"],"pos":"place"},{"de":"Bus","en":["bus"],"pos":"place"},{"de":"Flugzeug","en":["airplane"],"pos":"place"},{"de":"Schiff","en":["ship"],"pos":"place"},{"de":"Fahrrad","en":["bicycle"],"pos":"place"},{"de":"Geschäft","en":["store","shop","business"],"pos":"place"},{"de":"Markt","en":["market"],"pos":"place"},{"de":"Restaurant","en":["restaurant"],"pos":"place"},{"de":"Krankenhaus","en":["hospital"],"pos":"place"},{"de":"Kirche","en":["church"],"pos":"place"},{"de":"Park","en":["park"],"pos":"place"},{"de":"Garten","en":["garden"],"pos":"place"},{"de":"Wald","en":["forest","woods"],"pos":"place"},{"de":"Berg","en":["mountain"],"pos":"place"},{"de":"Fluss","en":["river"],"pos":"place"},{"de":"See","en":["lake"],"pos":"place"},{"de":"Meer","en":["sea","ocean"],"pos":"place"},{"de":"Insel","en":["island"],"pos":"place"},{"de":"Welt","en":["world"],"pos":"place"},{"de":"Himmel","en":["sky","heaven"],"pos":"place"},{"de":"Erde","en":["earth","ground"],"pos":"place"},{"de":"Sonne","en":["sun"],"pos":"place"},{"de":"Mond","en":["moon"],"pos":"place"},{"de":"Stern","en":["star"],"pos":"place"},{"de":"Wetter","en":["weather"],"pos":"place"},{"de":"Regen","en":["rain"],"pos":"place"},{"de":"Schnee","en":["snow"],"pos":"place"},{"de":"Wind","en":["wind"],"pos":"place"},{"de":"Wolke","en":["cloud"],"pos":"place"},{"de":"Flughafen","en":["airport"],"pos":"place"},{"de":"Bahnhof","en":["train station"],"pos":"place"},{"de":"Grenze","en":["border"],"pos":"place"},{"de":"Brücke","en":["bridge"],"pos":"place"},{"de":"Buch","en":["book"],"pos":"noun"},{"de":"Tisch","en":["table"],"pos":"noun"},{"de":"Stuhl","en":["chair"],"pos":"noun"},{"de":"Bett","en":["bed"],"pos":"noun"},{"de":"Fenster","en":["window"],"pos":"noun"},{"de":"Tür","en":["door"],"pos":"noun"},{"de":"Wand","en":["wall"],"pos":"noun"},{"de":"Boden","en":["floor","ground"],"pos":"noun"},{"de":"Decke","en":["ceiling","blanket"],"pos":"noun"},{"de":"Lampe","en":["lamp"],"pos":"noun"},{"de":"Uhr","en":["clock","watch"],"pos":"noun"},{"de":"Telefon","en":["telephone","phone"],"pos":"noun"},{"de":"Handy","en":["cell phone","mobile phone"],"pos":"noun"},{"de":"Computer","en":["computer"],"pos":"noun"},{"de":"Fernseher","en":["television","TV"],"pos":"noun"},{"de":"Tasche","en":["bag"],"pos":"noun"},{"de":"Geld","en":["money","cash"],"pos":"noun"},{"de":"Preis","en":["price","cost"],"pos":"noun"},{"de":"Beruf","en":["profession","job"],"pos":"noun"},{"de":"Firma","en":["company","business"],"pos":"noun"},{"de":"Chef","en":["boss"],"pos":"noun"},{"de":"Kollege","en":["colleague","coworker"],"pos":"noun"},{"de":"Kunde","en":["customer","client"],"pos":"noun"},{"de":"Problem","en":["problem","issue"],"pos":"noun"},{"de":"Frage","en":["question"],"pos":"noun"},{"de":"Antwort","en":["answer","reply"],"pos":"noun"},{"de":"Idee","en":["idea","concept"],"pos":"noun"},{"de":"Grund","en":["reason","cause"],"pos":"noun"},{"de":"Ziel","en":["goal","target"],"pos":"noun"},{"de":"Plan","en":["plan"],"pos":"noun"},{"de":"Anfang","en":["beginning","start"],"pos":"noun"},{"de":"Ende","en":["end","finish"],"pos":"noun"},{"de":"Mitte","en":["middle"],"pos":"noun"},{"de":"Teil","en":["part"],"pos":"noun"},{"de":"Beispiel","en":["example","instance"],"pos":"noun"},{"de":"Art","en":["kind","type"],"pos":"noun"},{"de":"Sache","en":["thing","matter"],"pos":"noun"},{"de":"Ding","en":["thing"],"pos":"noun"},{"de":"Person","en":["person"],"pos":"noun"},{"de":"Mensch","en":["human","person"],"pos":"noun"},{"de":"Leute","en":["people"],"pos":"noun"},{"de":"Name","en":["name"],"pos":"noun"},{"de":"Wort","en":["word"],"pos":"noun"},{"de":"Satz","en":["sentence"],"pos":"noun"},{"de":"Sprache","en":["language"],"pos":"noun"},{"de":"Brief","en":["letter"],"pos":"noun"},{"de":"Nachricht","en":["message","news"],"pos":"noun"},{"de":"Zeitung","en":["newspaper","paper"],"pos":"noun"},{"de":"Geschichte","en":["history","story"],"pos":"noun"},{"de":"Musik","en":["music"],"pos":"noun"},{"de":"Film","en":["movie","film"],"pos":"noun"},{"de":"Bild","en":["picture","image"],"pos":"noun"},{"de":"Licht","en":["light"],"pos":"noun"},{"de":"Feuer","en":["fire"],"pos":"noun"},{"de":"Luft","en":["air"],"pos":"noun"},{"de":"Krieg","en":["war"],"pos":"noun"},{"de":"Frieden","en":["peace"],"pos":"noun"},{"de":"Regierung","en":["government"],"pos":"noun"},{"de":"Gesetz","en":["law","rule"],"pos":"noun"},{"de":"Recht","en":["right","law"],"pos":"noun"},{"de":"Macht","en":["power","strength"],"pos":"noun"},{"de":"Kraft","en":["strength","force"],"pos":"noun"},{"de":"Angst","en":["fear","anxiety"],"pos":"noun"},{"de":"Liebe","en":["love"],"pos":"noun"},{"de":"Hoffnung","en":["hope"],"pos":"noun"},{"de":"Glück","en":["luck","happiness"],"pos":"noun"},{"de":"Sorge","en":["worry","concern"],"pos":"noun"},{"de":"Schmerz","en":["pain","ache"],"pos":"noun"},{"de":"Gefühl","en":["feeling"],"pos":"noun"},{"de":"Gedanke","en":["thought"],"pos":"noun"},{"de":"Erfahrung","en":["experience"],"pos":"noun"},{"de":"Erfolg","en":["success","achievement"],"pos":"noun"},{"de":"Fehler","en":["mistake","error"],"pos":"noun"},{"de":"Versuch","en":["attempt","try"],"pos":"noun"},{"de":"Entscheidung","en":["decision"],"pos":"noun"},{"de":"Möglichkeit","en":["possibility","option"],"pos":"noun"},{"de":"Wahrheit","en":["truth"],"pos":"noun"},{"de":"Lüge","en":["lie"],"pos":"noun"},{"de":"Geheimnis","en":["secret"],"pos":"noun"},{"de":"Regel","en":["rule","regulation"],"pos":"noun"},{"de":"System","en":["system"],"pos":"noun"},{"de":"Programm","en":["program"],"pos":"noun"},{"de":"Projekt","en":["project"],"pos":"noun"},{"de":"Bericht","en":["report"],"pos":"noun"},{"de":"Information","en":["information"],"pos":"noun"},{"de":"Beispielweise","en":["for example"],"pos":"noun"},{"de":"Kunst","en":["art"],"pos":"noun"},{"de":"Wissenschaft","en":["science"],"pos":"noun"},{"de":"Technik","en":["technology","technique"],"pos":"noun"},{"de":"Gesellschaft","en":["society"],"pos":"noun"},{"de":"Kultur","en":["culture"],"pos":"noun"},{"de":"Religion","en":["religion"],"pos":"noun"},{"de":"Politik","en":["politics"],"pos":"noun"},{"de":"Wirtschaft","en":["economy"],"pos":"noun"},{"de":"Gesundheit","en":["health"],"pos":"noun"},{"de":"Sicherheit","en":["safety","security"],"pos":"noun"},{"de":"Freiheit","en":["freedom"],"pos":"noun"},{"de":"Zukunft","en":["future"],"pos":"noun"},{"de":"Vergangenheit","en":["past"],"pos":"noun"},{"de":"Gegenwart","en":["present"],"pos":"noun"},{"de":"Kraftwerk","en":["power plant"],"pos":"noun"},{"de":"Umwelt","en":["environment"],"pos":"noun"},{"de":"Natur","en":["nature"],"pos":"noun"},{"de":"Tier","en":["animal"],"pos":"noun"},{"de":"Hund","en":["dog"],"pos":"noun"},{"de":"Katze","en":["cat"],"pos":"noun"},{"de":"Vogel","en":["bird"],"pos":"noun"},{"de":"Pferd","en":["horse"],"pos":"noun"},{"de":"Baum","en":["tree"],"pos":"noun"},{"de":"Blume","en":["flower"],"pos":"noun"},{"de":"Gras","en":["grass"],"pos":"noun"},{"de":"Blatt","en":["leaf"],"pos":"noun"},{"de":"Kleidung","en":["clothing","clothes"],"pos":"noun"},{"de":"Schuh","en":["shoe"],"pos":"noun"},{"de":"Hemd","en":["shirt"],"pos":"noun"},{"de":"Hose","en":["pants","trousers"],"pos":"noun"},{"de":"Jacke","en":["jacket"],"pos":"noun"},{"de":"Hut","en":["hat"],"pos":"noun"},{"de":"Ring","en":["ring"],"pos":"noun"},{"de":"Schlüssel","en":["key"],"pos":"noun"},{"de":"Karte","en":["card","map"],"pos":"noun"},{"de":"Papier","en":["paper"],"pos":"noun"},{"de":"Stift","en":["pen","pencil"],"pos":"noun"},{"de":"Tasse","en":["cup"],"pos":"noun"},{"de":"Glas","en":["glass"],"pos":"noun"},{"de":"Teller","en":["plate"],"pos":"noun"},{"de":"Messer","en":["knife"],"pos":"noun"},{"de":"Gabel","en":["fork"],"pos":"noun"},{"de":"Löffel","en":["spoon"],"pos":"noun"}]</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+// Fill these in from Firebase console → Project settings → Your apps → SDK setup.
+// These values are safe to expose publicly; access is controlled by Firestore
+// security rules, not by keeping this object secret.
+var firebaseConfig = {
+  apiKey: "AIzaSyDpkrzIJ_R65zRe9qTlilu2Tpuv0twY7YM",
+  authDomain: "wortschatz-pasi.firebaseapp.com",
+  projectId: "wortschatz-pasi",
+  storageBucket: "wortschatz-pasi.firebasestorage.app",
+  messagingSenderId: "253925357159",
+  appId: "1:253925357159:web:019b11acc01091f66c06c2"
+};
+
+var firestoreDb = null;
+try {
+  if (firebaseConfig.apiKey !== "REPLACE_ME") {
+    var firebaseApp = initializeApp(firebaseConfig);
+    firestoreDb = getFirestore(firebaseApp);
+  }
+} catch (e) {
+  firestoreDb = null;
+}
+
+// Adapter that mimics the {doc,collection}.{get,set,onSnapshot} shape the
+// game logic below was originally written against, so the game code itself
+// doesn't need to know it's talking to Firestore.
+function makeDbApi(fsInstance) {
+  return {
+    doc: function (path) {
+      var parts = path.split("/");
+      var ref = doc.apply(null, [fsInstance].concat(parts));
+      return {
+        get: function () {
+          return getDoc(ref).then(function (snap) {
+            return { exists: snap.exists(), data: function () { return snap.data(); } };
+          });
+        },
+        set: function (data) { return setDoc(ref, data); }
+      };
+    },
+    collection: function (path) {
+      var colRef = collection(fsInstance, path);
+      var constraints = [];
+      var builder = {
+        orderBy: function (field, dir) { constraints.push(orderBy(field, dir || "desc")); return builder; },
+        limit: function (n) { constraints.push(limit(n)); return builder; },
+        onSnapshot: function (next, errCb) {
+          var q = query.apply(null, [colRef].concat(constraints));
+          return onSnapshot(q, function (snap) {
+            next({ docs: snap.docs.map(function (d) { return { data: function () { return d.data(); } }; }) });
+          }, errCb);
+        }
+      };
+      return builder;
+    }
+  };
+}
+
+var dbApiSingleton = firestoreDb ? makeDbApi(firestoreDb) : null;
+
+(function () {
+  "use strict";
+
+  var WORDS = JSON.parse(document.getElementById("word-data").textContent);
+  var ROUND_SIZE = 20;
+  var STORAGE_KEY = "wortschatz.profiles.v1";
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed) return { profiles: {}, recent: {} };
+      if (!parsed.recent) parsed.recent = {};
+      return parsed;
+    } catch (e) {
+      return { profiles: {}, recent: {} };
+    }
+  }
+
+  function saveStore(store) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (e) { /* storage unavailable, silently ignore */ }
+  }
+
+  var store = loadStore();
+  var currentKey = null;
+  var currentProfile = null;
+  var dbApi = null;
+  var playerDocRef = null;
+  var leaderboardUnsub = null;
+
+  function newProfile(displayName) {
+    return {
+      displayName: displayName,
+      remaining: WORDS.map(function (_, i) { return i; }),
+      history: []
+    };
+  }
+
+  function slugify(name) {
+    var s = String(name).toLowerCase().trim().replace(/\s+/g, "-");
+    s = s.replace(/[^a-z0-9_.~:@+-]/g, "");
+    s = s.replace(/-{2,}/g, "-");
+    return s.slice(0, 60) || "player";
+  }
+
+  async function getDb() {
+    return dbApiSingleton;
+  }
+
+  function toDoc(p) {
+    return {
+      displayName: p.displayName,
+      remaining: p.remaining,
+      history: p.history.slice(-50),
+      totalLearned: WORDS.length - p.remaining.length,
+      wordsTotal: WORDS.length,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async function persist() {
+    if (dbApi && playerDocRef) {
+      try { await playerDocRef.set(toDoc(currentProfile)); } catch (e) { /* last-writer-wins; safe to drop */ }
+    } else {
+      saveStore(store);
+    }
+  }
+
+  // --- text normalization & matching (mirrors the Python desktop version) ---
+
+  function stripAccents(text) {
+    return text
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/Ä/g, "ae").replace(/Ö/g, "oe").replace(/Ü/g, "ue");
+  }
+
+  function normalize(text) {
+    text = String(text).trim().toLowerCase();
+    text = stripAccents(text);
+    text = text.replace(/[^a-z0-9\s]/g, "");
+    text = text.split(/\s+/).filter(Boolean).join(" ");
+    if (text.indexOf("to ") === 0) text = text.slice(3);
+    return text;
+  }
+
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var prev = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var curr = [i];
+      for (j = 1; j <= b.length; j++) {
+        var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = curr;
+    }
+    return prev[b.length];
+  }
+
+  function isCloseEnough(guess, answer) {
+    if (guess === answer) return true;
+    var tolerance = answer.length <= 5 ? 1 : 2;
+    return levenshtein(guess, answer) <= tolerance;
+  }
+
+  function checkAnswer(userAnswer, accepted) {
+    var guess = normalize(userAnswer);
+    if (!guess) return false;
+    for (var i = 0; i < accepted.length; i++) {
+      if (isCloseEnough(guess, normalize(accepted[i]))) return true;
+    }
+    return false;
+  }
+
+  // --- DOM refs ---
+
+  var el = {
+    profileBar: document.getElementById("profileBar"),
+    profileName: document.getElementById("profileName"),
+    profileTotal: document.getElementById("profileTotal"),
+    switchProfileBtn: document.getElementById("switchProfileBtn"),
+    gateScreen: document.getElementById("gateScreen"),
+    nameForm: document.getElementById("nameForm"),
+    nameInput: document.getElementById("nameInput"),
+    profileList: document.getElementById("profileList"),
+    profileChips: document.getElementById("profileChips"),
+    quizScreen: document.getElementById("quizScreen"),
+    progressRow: document.getElementById("progressRow"),
+    posTag: document.getElementById("posTag"),
+    headword: document.getElementById("headword"),
+    answerForm: document.getElementById("answerForm"),
+    answerInput: document.getElementById("answerInput"),
+    checkBtn: document.getElementById("checkBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackText: document.getElementById("feedbackText"),
+    nextBtn: document.getElementById("nextBtn"),
+    summaryScreen: document.getElementById("summaryScreen"),
+    sessionScore: document.getElementById("sessionScore"),
+    totalLearned: document.getElementById("totalLearned"),
+    chartHost: document.getElementById("chartHost"),
+    leaderboardWrap: document.getElementById("leaderboardWrap"),
+    leaderboardList: document.getElementById("leaderboardList"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    wellDoneOverlay: document.getElementById("wellDoneOverlay"),
+    closeWellDoneBtn: document.getElementById("closeWellDoneBtn"),
+    confettiCanvas: document.getElementById("confettiCanvas")
+  };
+
+  var screens = [el.gateScreen, el.quizScreen, el.summaryScreen];
+  function showScreen(target) {
+    screens.forEach(function (s) { s.hidden = (s !== target); });
+  }
+
+  // --- gate ---
+
+  function renderProfileChips() {
+    var keys = Object.keys(store.recent);
+    el.profileChips.innerHTML = "";
+    if (!keys.length) { el.profileList.hidden = true; return; }
+    el.profileList.hidden = false;
+    keys.forEach(function (key) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "profile-chip";
+      btn.textContent = store.recent[key];
+      btn.addEventListener("click", function () { enterProfile(store.recent[key], key); });
+      el.profileChips.appendChild(btn);
+    });
+  }
+
+  async function enterProfile(displayName, existingKey) {
+    var key = existingKey || slugify(displayName);
+    currentKey = key;
+    dbApi = await getDb();
+
+    if (dbApi) {
+      playerDocRef = dbApi.doc("players/" + key);
+      var snap = await playerDocRef.get();
+      if (snap.exists) {
+        var data = snap.data() || {};
+        currentProfile = {
+          displayName: data.displayName || displayName || key,
+          remaining: Array.isArray(data.remaining) ? data.remaining : WORDS.map(function (_, i) { return i; }),
+          history: Array.isArray(data.history) ? data.history : []
+        };
+      } else {
+        currentProfile = newProfile(displayName || key);
+        await persist();
+      }
+    } else {
+      playerDocRef = null;
+      if (!store.profiles[key]) store.profiles[key] = newProfile(displayName || key);
+      currentProfile = store.profiles[key];
+    }
+
+    store.recent[key] = currentProfile.displayName;
+    saveStore(store);
+
+    el.profileBar.hidden = false;
+    el.profileName.textContent = currentProfile.displayName;
+    updateTotalLearned();
+    startRound();
+  }
+
+  el.nameForm.addEventListener("submit", function (evt) {
+    evt.preventDefault();
+    var name = el.nameInput.value.trim();
+    if (!name) return;
+    enterProfile(name);
+  });
+
+  el.switchProfileBtn.addEventListener("click", function () {
+    if (leaderboardUnsub) { leaderboardUnsub(); leaderboardUnsub = null; }
+    el.profileBar.hidden = true;
+    el.nameInput.value = "";
+    renderProfileChips();
+    showScreen(el.gateScreen);
+  });
+
+  renderProfileChips();
+
+  // --- round state ---
+
+  var round = null; // { queue: [wordIndex...], pos: 0, score: 0, answered: [] }
+
+  function updateTotalLearned() {
+    var learned = WORDS.length - currentProfile.remaining.length;
+    el.profileTotal.textContent = learned + "/" + WORDS.length + " learned";
+  }
+
+  function sampleRound() {
+    var p = currentProfile;
+    if (!p.remaining.length) {
+      p.remaining = WORDS.map(function (_, i) { return i; });
+    }
+    var pool = p.remaining.slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    return pool.slice(0, Math.min(ROUND_SIZE, pool.length));
+  }
+
+  function startRound() {
+    round = { queue: sampleRound(), pos: 0, score: 0, answered: [] };
+    renderProgress();
+    showScreen(el.quizScreen);
+    renderQuestion();
+  }
+
+  function renderProgress() {
+    el.progressRow.innerHTML = "";
+    round.queue.forEach(function (_, i) {
+      var d = document.createElement("div");
+      d.className = "tally";
+      if (i < round.answered.length) {
+        d.setAttribute("data-state", round.answered[i] ? "correct" : "wrong");
+      } else if (i === round.pos) {
+        d.setAttribute("data-state", "current");
+      }
+      el.progressRow.appendChild(d);
+    });
+  }
+
+  function currentWord() { return WORDS[round.queue[round.pos]]; }
+
+  function renderQuestion() {
+    var w = currentWord();
+    el.posTag.textContent = w.pos;
+    el.headword.textContent = w.de;
+    el.answerInput.value = "";
+    el.answerInput.disabled = false;
+    el.checkBtn.disabled = false;
+    el.feedback.hidden = true;
+    el.answerForm.hidden = false;
+    el.answerInput.focus();
+  }
+
+  el.answerForm.addEventListener("submit", async function (evt) {
+    evt.preventDefault();
+    var w = currentWord();
+    var correct = checkAnswer(el.answerInput.value, w.en);
+    round.answered.push(correct);
+    if (correct) {
+      round.score++;
+      var idx = round.queue[round.pos];
+      var pos = currentProfile.remaining.indexOf(idx);
+      if (pos !== -1) currentProfile.remaining.splice(pos, 1);
+    }
+    await persist();
+    updateTotalLearned();
+    renderProgress();
+
+    el.answerForm.hidden = true;
+    el.feedback.hidden = false;
+    el.feedbackText.className = "feedback-text " + (correct ? "is-correct" : "is-wrong");
+    el.feedbackText.innerHTML = correct
+      ? "Correct!"
+      : "Not quite. <span class=\"answer-reveal\">" + w.en.join(", ") + "</span>";
+    el.nextBtn.focus();
+  });
+
+  el.nextBtn.addEventListener("click", function () {
+    round.pos++;
+    if (round.pos < round.queue.length) {
+      renderProgress();
+      renderQuestion();
+    } else {
+      finishRound();
+    }
+  });
+
+  async function finishRound() {
+    var percent = Math.round((round.score / round.queue.length) * 1000) / 10;
+    currentProfile.history.push({
+      date: new Date().toISOString(),
+      score: round.score,
+      total: round.queue.length,
+      percent: percent
+    });
+
+    var justMastered = currentProfile.remaining.length === 0;
+    await persist();
+
+    el.sessionScore.textContent = round.score + "/" + round.queue.length;
+    updateTotalLearned();
+    el.totalLearned.textContent = (WORDS.length - currentProfile.remaining.length) + "/" + WORDS.length;
+    renderChart(currentProfile.history);
+    showScreen(el.summaryScreen);
+    renderLeaderboard();
+
+    if (justMastered) {
+      currentProfile.remaining = WORDS.map(function (_, i) { return i; });
+      await persist();
+      showWellDone();
+    }
+  }
+
+  el.playAgainBtn.addEventListener("click", function () {
+    if (leaderboardUnsub) { leaderboardUnsub(); leaderboardUnsub = null; }
+    startRound();
+  });
+
+  // --- chart ---
+
+  function renderChart(history) {
+    el.chartHost.innerHTML = "";
+    if (!history.length) {
+      var p = document.createElement("p");
+      p.className = "chart-empty";
+      p.textContent = "Play your first round to start your streak.";
+      el.chartHost.appendChild(p);
+      return;
+    }
+
+    var W = 480, H = 180, padL = 34, padR = 14, padT = 16, padB = 26;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var percents = history.slice(-20).map(function (h) { return h.percent; });
+    var n = percents.length;
+
+    function x(i) { return n === 1 ? padL + innerW / 2 : padL + (i / (n - 1)) * innerW; }
+    function y(v) { return padT + innerH - (v / 100) * innerH; }
+
+    var svgNS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var ticks = [0, 25, 50, 75, 100];
+    ticks.forEach(function (t) {
+      var line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+      line.setAttribute("y1", y(t)); line.setAttribute("y2", y(t));
+      line.setAttribute("stroke", "rgba(242,238,226,0.12)");
+      line.setAttribute("stroke-width", "1");
+      svg.appendChild(line);
+
+      var label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", padL - 8);
+      label.setAttribute("y", y(t) + 3);
+      label.setAttribute("text-anchor", "end");
+      label.setAttribute("font-size", "9");
+      label.setAttribute("font-family", "IBM Plex Mono, monospace");
+      label.setAttribute("fill", "#aab8ac");
+      label.textContent = t + "%";
+      svg.appendChild(label);
+    });
+
+    var areaPoints = percents.map(function (v, i) { return x(i) + "," + y(v); }).join(" ");
+    var area = document.createElementNS(svgNS, "polygon");
+    area.setAttribute("points", padL + "," + (padT + innerH) + " " + areaPoints + " " + (W - padR) + "," + (padT + innerH));
+    area.setAttribute("fill", "rgba(232,193,92,0.14)");
+    svg.appendChild(area);
+
+    var path = document.createElementNS(svgNS, "polyline");
+    path.setAttribute("points", areaPoints);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#e8c15c");
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+
+    percents.forEach(function (v, i) {
+      var circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", x(i));
+      circle.setAttribute("cy", y(v));
+      var isLast = i === n - 1;
+      circle.setAttribute("r", isLast ? 4 : 2.5);
+      circle.setAttribute("fill", isLast ? "#f2eee2" : "#e8c15c");
+      svg.appendChild(circle);
+    });
+
+    var lastLabel = document.createElementNS(svgNS, "text");
+    lastLabel.setAttribute("x", x(n - 1));
+    lastLabel.setAttribute("y", y(percents[n - 1]) - 10);
+    lastLabel.setAttribute("text-anchor", n === 1 ? "middle" : "end");
+    lastLabel.setAttribute("font-size", "11");
+    lastLabel.setAttribute("font-family", "IBM Plex Mono, monospace");
+    lastLabel.setAttribute("font-weight", "600");
+    lastLabel.setAttribute("fill", "#f2eee2");
+    lastLabel.textContent = percents[n - 1] + "%";
+    svg.appendChild(lastLabel);
+
+    var xLabel = document.createElementNS(svgNS, "text");
+    xLabel.setAttribute("x", (padL + W - padR) / 2);
+    xLabel.setAttribute("y", H - 4);
+    xLabel.setAttribute("text-anchor", "middle");
+    xLabel.setAttribute("font-size", "9");
+    xLabel.setAttribute("font-family", "IBM Plex Mono, monospace");
+    xLabel.setAttribute("fill", "#718073");
+    xLabel.textContent = "session 1" + (n > 1 ? " → " + n : "");
+    svg.appendChild(xLabel);
+
+    el.chartHost.appendChild(svg);
+  }
+
+  // --- leaderboard ---
+
+  function renderLeaderboard() {
+    if (leaderboardUnsub) { leaderboardUnsub(); leaderboardUnsub = null; }
+
+    if (!dbApi) {
+      el.leaderboardWrap.hidden = false;
+      el.leaderboardList.innerHTML = "";
+      var note = document.createElement("p");
+      note.className = "chart-empty";
+      note.textContent = "Leaderboard is offline right now — showing local progress only.";
+      el.leaderboardList.appendChild(note);
+      return;
+    }
+
+    el.leaderboardWrap.hidden = false;
+    el.leaderboardList.innerHTML = "";
+    var loading = document.createElement("p");
+    loading.className = "chart-empty";
+    loading.textContent = "Loading leaderboard…";
+    el.leaderboardList.appendChild(loading);
+
+    leaderboardUnsub = dbApi.collection("players")
+      .orderBy("totalLearned", "desc")
+      .limit(20)
+      .onSnapshot(function (snap) {
+        paintLeaderboard(snap.docs.map(function (d) { return d.data(); }));
+      }, function () {
+        el.leaderboardWrap.hidden = true;
+      });
+  }
+
+  function paintLeaderboard(rows) {
+    el.leaderboardList.innerHTML = "";
+    if (!rows.length) {
+      var empty = document.createElement("p");
+      empty.className = "chart-empty";
+      empty.textContent = "No players yet — you're the first.";
+      el.leaderboardList.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (row, i) {
+      var li = document.createElement("li");
+      li.className = "leaderboard-row";
+      if (slugify(row.displayName || "") === currentKey) li.classList.add("is-you");
+
+      var rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = "#" + (i + 1);
+
+      var name = document.createElement("span");
+      name.className = "lb-name";
+      name.textContent = row.displayName || "?";
+
+      var count = document.createElement("span");
+      count.className = "lb-count";
+      count.textContent = (row.totalLearned || 0) + "/" + (row.wordsTotal || WORDS.length);
+
+      li.appendChild(rank);
+      li.appendChild(name);
+      li.appendChild(count);
+      el.leaderboardList.appendChild(li);
+    });
+  }
+
+  // --- well done + confetti ---
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function showWellDone() {
+    el.wellDoneOverlay.hidden = false;
+    if (!reduceMotion) runConfetti();
+  }
+
+  el.closeWellDoneBtn.addEventListener("click", function () {
+    el.wellDoneOverlay.hidden = true;
+    stopConfetti();
+  });
+
+  var confettiRAF = null;
+  function runConfetti() {
+    var canvas = el.confettiCanvas;
+    var ctx = canvas.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    function resize() {
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+    }
+    resize();
+    var colors = ["#e8c15c", "#93d1a2", "#e2916d", "#f2eee2", "#a9885d"];
+    var particles = [];
+    for (var i = 0; i < 90; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -Math.random() * canvas.height,
+        r: (2 + Math.random() * 4) * dpr,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: (1.5 + Math.random() * 2.5) * dpr,
+        vx: (Math.random() - 0.5) * 2 * dpr,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.2
+      });
+    }
+    var start = performance.now();
+    function tick(now) {
+      var elapsed = now - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        if (p.y > canvas.height + 20) p.y = -20;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+        ctx.restore();
+      });
+      if (elapsed < 3200) {
+        confettiRAF = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    confettiRAF = requestAnimationFrame(tick);
+  }
+  function stopConfetti() {
+    if (confettiRAF) cancelAnimationFrame(confettiRAF);
+    var ctx = el.confettiCanvas.getContext("2d");
+    ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+  }
+
+  showScreen(el.gateScreen);
+})();
+</script>
+
+</body>
+</html>
