@@ -1,3 +1,7 @@
 vocab_progress.json
 __pycache__/
 *.pyc
+# The ETF optimiser is its own repository
+etf_optimizer/
+etf_optimizer_usd/
+etf_optimizer_v2*/
